@@ -18,6 +18,12 @@ Run from project root:
 .\mvnw.cmd -q exec:java "-Dexec.mainClass=org.matsim.project.PrepareShamalganNetwork" "-Dexec.args=original-input-data/shamalgan/map scenarios/shamalgan/network.xml EPSG:32643"
 ```
 
+Optional poor-road profile (reduced speed/capacity by road class proxy):
+
+```powershell
+.\mvnw.cmd -q exec:java "-Dexec.mainClass=org.matsim.project.PrepareShamalganNetwork" "-Dexec.args=original-input-data/shamalgan/map scenarios/shamalgan/network.xml EPSG:32643 poor"
+```
+
 Alternative in IntelliJ:
 
 - Run main class `org.matsim.project.PrepareShamalganNetwork`

@@ -24,6 +24,12 @@ Create network from OSM:
 .\mvnw.cmd -q exec:java "-Dexec.mainClass=org.matsim.project.PrepareShamalganNetwork" "-Dexec.args=original-input-data/shamalgan/map scenarios/shamalgan/network.xml EPSG:32643"
 ```
 
+Create network with conservative poor-road profile:
+
+```powershell
+.\mvnw.cmd -q exec:java "-Dexec.mainClass=org.matsim.project.PrepareShamalganNetwork" "-Dexec.args=original-input-data/shamalgan/map scenarios/shamalgan/network.xml EPSG:32643 poor"
+```
+
 Create population from derived zones:
 
 ```powershell
