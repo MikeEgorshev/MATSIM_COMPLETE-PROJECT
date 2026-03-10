@@ -75,7 +75,7 @@ Zone-based population derivation (example):
 - `src/main/java/org/matsim/project/`: Shamalgan preparation and run classes
 - `tools/`: utility scripts for extraction, QC, plotting, housekeeping
 - `analysis-artifacts/`: generated diagnostics, plots, and PT reference notes
-- `docs/progress/`: structured progress log and workstream status
+- **Documentation (EN / RU):** [docs/](docs/README.md) — index with [docs/en/](docs/en/root/README.md) and [docs/ru/](docs/ru/root/README.md)
 
 ## Data and Licensing
 

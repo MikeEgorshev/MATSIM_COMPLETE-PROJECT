@@ -7,6 +7,24 @@
 - Iterations: `0..10`
 - Status: completed successfully
 
+## SimWrapper TripDashboard Status (2026-03-06)
+
+- Root cause of observed `ClassCastException`:
+  - run was executed with `qsim.endTime=00:30:00` (30 minutes),
+  - this produced empty/near-empty `output_trips.csv`,
+  - `TripAnalysis` then failed on `main_mode` column handling.
+- Conclusion:
+  - not linked to the updated PT network itself.
+- Current state:
+  - `TripDashboard` exclusion has been reverted.
+  - `RunShamalgan` now uses SimWrapper default dashboards (TripDashboard included).
+- Verified stable runs:
+  - smoke run with `lastIteration=0` and `qsim.endTime=30:00:00` passes.
+  - full run `0..10` with `qsim.endTime=30:00:00` and `--simwrapper` passes.
+- Practical guidance:
+  - for SimWrapper dashboard generation, use `qsim.endTime=30:00:00` (or higher realistic value),
+  - avoid `00:30:00` when expecting trip analytics.
+
 ## Observed KPIs
 
 From `output/modestats.csv`:

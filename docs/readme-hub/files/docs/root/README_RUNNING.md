@@ -120,6 +120,69 @@ Living log of project moves, decisions, and outcomes.
   - `output-pt` -> `archive-outputs/output-pt-20260304-152923`
 - Created fresh active `output/` folder for next PT runs.
 
+### Documentation Restructure and Cleanup
+- Moved all root-level Markdown docs into:
+  - `docs/root/`
+- Added docs index:
+  - `docs/README.md`
+- Updated doc references to new `docs/root/*` paths in continuity/handoff/session memory files.
+- Updated run log docs to unified output folder naming:
+  - `docs/progress/04_runs.md` now references `output/`.
+- Regenerated README hub index/copies:
+  - `tools/collect_readmes.ps1`
+  - `docs/readme-hub/README.md`
+
+## 2026-03-06
+
+### Test Run Recovery + Stability Fix
+- Recovered the last successful smoke-run pattern from `run-threading-check.log`.
+- Confirmed the previous `--simwrapper` failure was in shutdown analysis (`CreateAvroNetwork`) due remote DTD timeout.
+- Added offline-safe XML parsing default in runner:
+  - `src/main/java/org/matsim/project/RunShamalgan.java`
+  - sets `matsim.preferLocalDtds=true` unless already provided by JVM property.
+- Verification:
+  - `.\mvnw.cmd -q -Dtest=RunShamalganIntegrationTest test` passed.
+  - Short PT run with SimWrapper (e.g. `lastIteration=0`, `qsim.endTime=30:00:00` to `output/`) passed.
+- Operational note:
+  - Without `--config:qsim.endTime 30:00:00`, this PT setup can keep `35` vehicles active indefinitely and delay shutdown.
+
+### Output Path Cleanup
+- Deleted remaining live `output-pt/` folder from workspace.
+- Confirmed active scenario configs write to unified `output/`:
+  - `scenarios/shamalgan/config.xml`
+  - `scenarios/shamalgan/config-pt.xml`
+- Removed legacy `output-pt` skip pattern from:
+  - `tools/collect_readmes.ps1`
+- Later (repo cleanup): removed temporary test output folders `output-smoke` and `output-smoke-triptest` and all commands that wrote to them; main run output remains `output/`.
+
+### SimWrapper TripAnalysis Workaround (Temporary)
+- Ran full PT scenario (`0..10`) with `--simwrapper` and `qsim.endTime=00:30:00`.
+- Confirmed core MATSim run is stable; failure was in SimWrapper shutdown post-processing:
+  - `ClassCastException: TextColumn cannot be cast to StringColumn`
+  - thrown by `org.matsim.application.analysis.population.TripAnalysis`.
+- Implemented temporary workaround in `RunShamalgan`:
+  - keep SimWrapper enabled,
+  - exclude only `TripDashboard` (`TripDashboard` and FQCN form) via `simwrapper.exclude`.
+- Registered project dashboard provider through SPI:
+  - `src/main/resources/META-INF/services/org.matsim.simwrapper.DashboardProvider`
+  - value: `org.matsim.project.ShamalganDashboardProvider`
+- Result:
+  - no shutdown exception,
+  - dashboards still generated except trip dashboard.
+- Explicit revert note recorded in:
+  - `docs/progress/04_runs.md` (`SimWrapper Temporary Workaround (2026-03-06)` section).
+
+### SimWrapper TripDashboard Re-Enabled (Root Cause Confirmed)
+- Reverted the temporary `TripDashboard` exclusion in `RunShamalgan`.
+- Root cause was confirmed as runtime setup, not PT network changes:
+  - `qsim.endTime=00:30:00` produced empty/near-empty `output_trips.csv`,
+  - `TripAnalysis` then crashed on `main_mode` column handling.
+- Validation after revert:
+  - smoke run (`lastIteration=0`) with `qsim.endTime=30:00:00` and `--simwrapper` passed.
+  - full run (`0..10`) with `qsim.endTime=30:00:00` and `--simwrapper` passed.
+- Operational guidance:
+  - use `qsim.endTime=30:00:00` (or another realistic horizon) for SimWrapper trip analytics.
+
 ---
 
 ## Update Rule
